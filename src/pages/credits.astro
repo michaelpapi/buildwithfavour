@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Credits from '../components/sections/Credits.astro';
+import { profile } from '../data/site';
+---
+
+<Base title={`Credits | ${profile.short}`} description="The 3D models used in the studio and the people who made them.">
+  <div class="sheet sheet-plain">
+    <div class="sheet-inner">
+      <p class="section-back"><a href="/" data-home-link>Back to the studio</a></p>
+      <h1 class="page-title">Credits</h1>
+      <Credits />
+    </div>
+  </div>
+</Base>

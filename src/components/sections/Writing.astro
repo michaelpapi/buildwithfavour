@@ -1,0 +1,51 @@
+---
+import { posts, techPosts, profile } from '../../data/site';
+---
+  <section class="block ghost" aria-labelledby="ghost-h">
+    <h2 id="ghost-h">Ghostwriting</h2>
+    <p class="prose">
+      For more than five years I have ghostwritten for clients on Fiverr. That work goes out under their names, so it is not listed here. If you need a writer who can take a brief and sound like you, I am glad to talk it through and to share samples where clients have given permission.
+    </p>
+    <a class="btn" href={`mailto:${profile.email}?subject=Writing%20project`}>Discuss a writing project</a>
+  </section>
+
+  <section class="block" aria-labelledby="pen-h">
+    <div class="collection-head">
+      <h2 id="pen-h">Michael’s Pen</h2>
+      <p class="block-note">My personal blog. Essays on faith, work, manhood and Nigerian life, with the occasional short story.</p>
+      <a class="text-link" href={profile.links.blog} target="_blank" rel="noopener">Read the blog</a>
+    </div>
+    <ul class="posts">
+      {
+        posts.map((p) => (
+          <li>
+            <a href={p.url} target="_blank" rel="noopener">
+              <span class="post-title">{p.title}</span>
+              <span class="post-note">{p.note}</span>
+              <span class="post-date">{p.date}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="tech-h">
+    <div class="collection-head">
+      <h2 id="tech-h">AddBabbage</h2>
+      <p class="block-note">Technical writing on building software and working alongside AI.</p>
+    </div>
+    <ul class="posts">
+      {
+        techPosts.map((p) => (
+          <li>
+            <a href={p.url} target="_blank" rel="noopener">
+              <span class="post-title">{p.title}</span>
+              <span class="post-note">{p.note}</span>
+              <span class="post-date">{p.date}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>

@@ -1,0 +1,67 @@
+---
+import StatusChips from '../StatusChips.astro';
+import { profile, type Project } from '../../data/site';
+interface Props {
+  p: Project;
+}
+const { p } = Astro.props;
+const isPrivate = p.status.includes('private');
+const soon = p.status.includes('demo-soon');
+const isDemo = p.status.includes('demo');
+---
+
+<article class="block detail">
+  <StatusChips status={p.status} />
+  <p class="detail-summary">{p.summary}</p>
+  {p.story && p.story.map((t) => <p class="prose">{t}</p>)}
+
+  {
+    p.features && (
+      <>
+        <h2>What it does</h2>
+        <ul class="feature-grid">
+          {p.features.map((f) => (
+            <li>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    p.highlights.length > 0 && (
+      <>
+        <h2>{p.features ? 'How it is built' : 'Key work'}</h2>
+        <ul class="highlights">
+          {p.highlights.map((h) => (
+            <li>{h}</li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  <h2>Stack</h2>
+  <ul class="tags">
+    {p.stack.map((s) => <li>{s}</li>)}
+  </ul>
+
+  <div class="detail-actions">
+    {p.live && <a class="btn" href={p.live} target="_blank" rel="noopener">{isDemo ? 'Open the live demo' : 'Open the live site'}</a>}
+    {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener">View the code on GitHub</a>}
+    {
+      (isPrivate || soon || isDemo) && (
+        <p class="note">
+          {isDemo && 'The demo runs the real app on recorded data, so you can click through every screen. Saving is switched off. '}
+          {isPrivate && 'The code is private. '}
+          {soon && 'A demo site is on the way. '}
+          Want a walkthrough? <a href={`mailto:${profile.email}`}>Email me</a>.
+        </p>
+      )
+    }
+  </div>
+  <p class="detail-back"><a class="btn btn-quiet" href="/software" data-room-link="software">Back to all software projects</a></p>
+</article>

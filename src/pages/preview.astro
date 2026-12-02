@@ -1,0 +1,120 @@
+---
+// One page that holds the whole site, for viewers that can't follow links
+// between pages (like the Claude artifact preview). Sections swap by #/hash.
+import Base from '../layouts/Base.astro';
+import RoomSheet from '../components/RoomSheet.astro';
+import Home from '../components/sections/Home.astro';
+import Software from '../components/sections/Software.astro';
+import Design from '../components/sections/Design.astro';
+import Pharmacy from '../components/sections/Pharmacy.astro';
+import Writing from '../components/sections/Writing.astro';
+import Beyond from '../components/sections/Beyond.astro';
+import Hobbies from '../components/sections/Hobbies.astro';
+import Project from '../components/sections/Project.astro';
+import Credits from '../components/sections/Credits.astro';
+import { profile, projects, rooms } from '../data/site';
+import previewModels from '../data/preview-models.json';
+
+const sections = { software: Software, design: Design, pharmacy: Pharmacy, writing: Writing, ventures: Beyond, hobbies: Hobbies };
+const pages = projects.filter((p) => p.page);
+const accents = Object.fromEntries(rooms.map((r) => [r.id, r.color]));
+---
+
+<Base
+  title={`${profile.name} | Pharmacist, software engineer, designer and writer`}
+  description={`Step into ${profile.short}’s studio.`}
+  router={false}
+>
+  <script type="application/json" id="model-urls" set:html={JSON.stringify(previewModels)} />
+  <div data-view="/">
+    <Home />
+  </div>
+  {
+    rooms.map((r) => {
+      const S = sections[r.id];
+      return (
+        <div data-view={`/${r.id}`} data-room={r.id} hidden>
+          <RoomSheet room={r.id}>
+            <S />
+          </RoomSheet>
+        </div>
+      );
+    })
+  }
+  {
+    pages.map((p) => (
+      <div data-view={`/software/${p.slug}`} data-room="software" data-title={`${p.name}: ${p.kind} | ${profile.short}`} hidden>
+        <RoomSheet
+          room="software"
+          heading={p.name}
+          lede={p.kind}
+          sharePath={`/software/${p.slug}`}
+          shareTitle={`${p.name}: ${p.kind} | ${profile.short}`}
+          back={{ href: '/software', label: 'All software projects', room: 'software' }}
+        >
+          <Project p={p} />
+        </RoomSheet>
+      </div>
+    ))
+  }
+  <div data-view="/credits" hidden>
+    <div class="sheet sheet-plain">
+      <div class="sheet-inner">
+        <p class="section-back"><a href="/" data-home-link>Back to the studio</a></p>
+        <h1 class="page-title">Credits</h1>
+        <Credits />
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ accents, titles: Object.fromEntries(rooms.map((r) => [r.id, r.title])), name: profile.short }}>
+    (() => {
+      const root = document.documentElement;
+      const views = [...document.querySelectorAll('[data-view]')];
+      const known = new Set(views.map((v) => v.dataset.view));
+
+      // Internal links become #/path so nothing leaves this page.
+      document.querySelectorAll('a[href^="/"]').forEach((a) => {
+        const path = a.getAttribute('href').replace(/\/$/, '') || '/';
+        if (known.has(path)) a.setAttribute('href', '#' + path);
+      });
+
+      const current = () => {
+        const h = decodeURIComponent(location.hash.slice(1)).replace(/\/$/, '') || '/';
+        return known.has(h) ? h : '/';
+      };
+
+      let first = true;
+      const show = () => {
+        const path = current();
+        let room = null;
+        let title = null;
+        for (const v of views) {
+          const on = v.dataset.view === path;
+          v.hidden = !on;
+          if (on) {
+            room = v.dataset.room || null;
+            title = v.dataset.title || null;
+          }
+        }
+        if (room) root.dataset.room = room;
+        else delete root.dataset.room;
+        root.style.setProperty('--accent', room ? accents[room] : '#f2a541');
+        const main = document.getElementById('content');
+        main.classList.toggle('page-room', !!room);
+        main.classList.toggle('page-home', !room);
+        document.querySelectorAll('.roomnav a').forEach((a) => {
+          if (a.getAttribute('href') === '#/' + room) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
+        });
+        document.title = title ? title : room ? `${titles[room]} | ${name}` : path === '/credits' ? `Credits | ${name}` : `${name}’s studio`;
+        if (!first) window.scrollTo(0, 0);
+        first = false;
+        document.dispatchEvent(new Event('astro:page-load'));
+      };
+      window.addEventListener('hashchange', show);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+      else show();
+    })();
+  </script>
+</Base>

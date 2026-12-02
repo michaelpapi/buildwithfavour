@@ -1,0 +1,110 @@
+---
+import StatusChips from '../StatusChips.astro';
+import { projects, liveSites, toolbox, softwareExperience, profile } from '../../data/site';
+const featured = projects.filter((p) => p.featured);
+const rest = projects.filter((p) => !p.featured);
+---
+  <section class="block" aria-labelledby="feat-h">
+    <h2 id="feat-h">Selected projects</h2>
+    <div class="features">
+      {
+        featured.map((p) => (
+          <article class="feature">
+            <div class="feature-top">
+              <h3>
+                <a href={`/software/${p.slug}`}>{p.name}</a>
+              </h3>
+            </div>
+            <p class="kind">{p.kind}</p>
+            <StatusChips status={p.status} />
+            <p>{p.summary}</p>
+            <p class="stack">{p.stack.join(', ')}</p>
+            <p class="feature-actions">
+              {p.live && (
+                <a class="btn" href={p.live} target="_blank" rel="noopener">
+                  Open the live demo
+                </a>
+              )}
+              <a class={p.live ? 'btn btn-quiet' : 'btn'} href={`/software/${p.slug}`}>Read the full breakdown</a>
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="sites-h">
+    <h2 id="sites-h">Client websites</h2>
+    <p class="block-note">Interactive 3D websites I design and build for businesses, from the first sketch to launch. Each one is live, so open any of them and try it.</p>
+    <ul class="sites">
+      {
+        liveSites.map((s) => (
+          <li>
+            <a class="site" href={s.url} target="_blank" rel="noopener">
+              <img src={s.img} alt={`Screenshot of ${s.name}`} width="1024" height="640" loading="lazy" decoding="async" />
+              <span class="site-name">{s.name}</span>
+              <span class="site-line">{s.line}</span>
+              <span class="site-url">{s.url.replace('https://', '')}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="more-h">
+    <h2 id="more-h">Other projects</h2>
+    <ul class="projects">
+      {
+        rest.map((p) => (
+          <li class="project">
+            <div>
+              <h3>{p.page ? <a href={`/software/${p.slug}`}>{p.name}</a> : p.name}</h3>
+              <p class="kind">{p.kind}</p>
+              <p>{p.summary}</p>
+            </div>
+            <div class="project-side">
+              <StatusChips status={p.status} />
+              {p.repo && (
+                <a class="text-link" href={p.repo} target="_blank" rel="noopener">
+                  View the code
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <p><a class="btn btn-quiet" href={profile.links.github} target="_blank" rel="noopener">All my repositories on GitHub</a></p>
+  </section>
+
+  <section class="block two-col" aria-labelledby="tools-h">
+    <div>
+      <h2 id="tools-h">Technical skills</h2>
+      <dl class="defs">
+        {
+          toolbox.map((t) => (
+            <>
+              <dt>{t.group}</dt>
+              <dd>{t.items}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h2>Experience</h2>
+      <ul class="timeline">
+        {
+          softwareExperience.map((e) => (
+            <li>
+              <p class="tl-when">{e.when}</p>
+              <p class="tl-role">{e.role}</p>
+              <p class="tl-place">{e.place}</p>
+              <p>{e.line}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>

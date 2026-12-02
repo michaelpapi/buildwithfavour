@@ -1,0 +1,20 @@
+---
+import { beyond, profile } from '../../data/site';
+---
+  <section class="block beyond">
+    <ul class="ventures">
+      {
+        beyond.map((b) => (
+          <li class="venture">
+            <p class="venture-status">{b.status}</p>
+            <h2>{b.name}</h2>
+            {b.handle && <p class="venture-handle">{b.handle}{b.where && <span>, {b.where.toLowerCase()}</span>}</p>}
+            <p>{b.about}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <figure class="beyond-photo">
+      <img src={profile.photo2} alt={profile.photo2Alt} width="720" height="900" loading="lazy" decoding="async" />
+    </figure>
+  </section>

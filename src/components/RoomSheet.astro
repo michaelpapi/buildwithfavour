@@ -1,0 +1,74 @@
+---
+// The part of a section page that sits over the studio: a tall window onto
+// the room, then the sheet with the intro and the section itself.
+import Intro from './Intro.astro';
+import { rooms, roomById, profile, type RoomId } from '../data/site';
+
+interface Props {
+  room: RoomId;
+  heading?: string;
+  lede?: string;
+  sharePath?: string;
+  shareTitle?: string;
+  back?: { href: string; label: string; room?: RoomId };
+}
+const r = roomById(Astro.props.room);
+const {
+  heading = r.title,
+  lede = r.lede,
+  sharePath = `/${r.id}`,
+  shareTitle = `${r.title} | ${profile.short}`,
+  back,
+} = Astro.props;
+const i = rooms.findIndex((x) => x.id === r.id);
+const next = rooms[(i + 1) % rooms.length];
+---
+
+<div class="room-hero">
+  {
+    back && (
+      <a class="back-chip" href={back.href} data-room-link={back.room}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        {back.label}
+      </a>
+    )
+  }
+  <div class="room-hero-foot">
+    <div class="room-hint">
+      <p class="room-where">You’re at {r.object}</p>
+      <p class="room-play">
+        <span class="hint-fine">Drag to look around. Click things to play.</span>
+        <span class="hint-touch">Swipe sideways to look around. Tap things to play.</span>
+      </p>
+    </div>
+    <button class="btn btn-light" type="button" data-scroll-sheet>See the {heading === r.title ? 'section' : 'project'}</button>
+  </div>
+</div>
+<div class="sheet">
+  <div class="sheet-inner">
+    <Intro compact />
+    <header class="section-head">
+      {back && (
+        <p class="section-back">
+          <a href={back.href} data-room-link={back.room}>{back.label}</a>
+        </p>
+      )}
+      <h1>{heading}</h1>
+      <p class="lede">{lede}</p>
+      <button class="btn btn-quiet" type="button" data-share={sharePath} data-share-title={shareTitle}>Share this {back ? 'project' : 'section'}</button>
+    </header>
+    <slot />
+    <footer class="room-foot">
+      <a class="next" href={`/${next.id}`} data-room-link={next.id} style={`--c: ${next.color}`}>
+        <span class="next-small">Next room</span>
+        <span class="next-name">{next.title}</span>
+      </a>
+      <div class="foot-links">
+        <a class="btn btn-quiet" href="/" data-home-link>See the whole studio</a>
+        <a class="credits-link" href="/credits">3D model credits</a>
+      </div>
+    </footer>
+  </div>
+</div>

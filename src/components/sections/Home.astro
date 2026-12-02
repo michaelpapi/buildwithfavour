@@ -1,0 +1,77 @@
+---
+import Intro from '../Intro.astro';
+import { rooms, profile } from '../../data/site';
+---
+
+<section class="home-hero">
+  <div class="home-copy">
+    <h1 class="home-title" data-wave aria-label={profile.name}>
+      {
+        profile.name.split(' ').reduce<string[]>((lines, w) => {
+          // "Favour / Chijioke / M. Uko": the initial stays with the surname
+          if (lines.length && /^M\.$/.test(lines[lines.length - 1])) lines[lines.length - 1] += ' ' + w;
+          else lines.push(w);
+          return lines;
+        }, []).map((w) => (
+          <span class="word" aria-hidden="true">
+            {[...w].map((c) => <span class="ch">{c === ' ' ? '\u00a0' : c}</span>)}
+          </span>
+        ))
+      }
+    </h1>
+    <p class="home-sub">Software engineer, pharmacist, designer and writer. This is my studio, and each corner holds a different side of my work.</p>
+    <p class="home-hint"><span class="hint-fine">Click anything in the room</span><span class="hint-touch">Tap anything in the room</span>, or pick a room below.</p>
+    <ul class="dock" aria-label="Rooms">
+      {
+        rooms.map((r) => (
+          <li>
+            <a href={`/${r.id}`} data-room-link={r.id} style={`--c: ${r.color}`}>
+              <span class="dock-dot" aria-hidden="true" />
+              {r.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<div class="sheet sheet-home">
+  <div class="sheet-inner">
+    <Intro />
+    <section class="rooms" aria-labelledby="rooms-h">
+      <h2 id="rooms-h">The rooms</h2>
+      <p class="rooms-note">Every room has its own link, so you can send someone straight to the part they need.</p>
+      <ul class="room-list">
+        {
+          rooms.map((r) => (
+            <li style={`--c: ${r.color}`}>
+              <a class="room-link" href={`/${r.id}`} data-room-link={r.id}>
+                <span class="room-name">{r.title}</span>
+                <span class="room-line">{r.line}</span>
+              </a>
+              <button class="btn btn-quiet btn-small" type="button" data-share={`/${r.id}`} data-share-title={`${r.title} | ${profile.short}`}>
+                Copy link
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section class="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Work with me</h2>
+      <p>I work with startups, healthcare teams, brands and business owners on AI and backend software, 3D websites, streetwear and creative direction, and writing. Send a short brief with what you are building, who it is for and your timeline, and I will come back to you with questions or a plan.</p>
+      <dl class="contact-list">
+        <dt>Email</dt>
+        <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+        <dt>Phone and WhatsApp</dt>
+        <dd><a href={`tel:${profile.phoneHref}`}>{profile.phone}</a></dd>
+      </dl>
+      <p class="contact-actions">
+        <a class="btn" href={`https://wa.me/${profile.phoneHref.replace('+', '')}`} target="_blank" rel="noopener">Message me on WhatsApp</a>
+        <a class="btn btn-quiet" href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+    </section>
+    <p class="credits-line"><a class="credits-link" href="/credits">3D model credits</a></p>
+  </div>
+</div>

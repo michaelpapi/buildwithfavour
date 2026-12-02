@@ -1,0 +1,66 @@
+---
+import { pharmacyIntro, pharmacyRoles, pharmacyExpertise, pharmacyEducation, outreach } from '../../data/site';
+---
+  <section class="block" aria-labelledby="about-ph">
+    <h2 id="about-ph">In practice</h2>
+    {pharmacyIntro.map((t) => <p class="prose">{t}</p>)}
+  </section>
+
+  <section class="block" aria-labelledby="exp-h">
+    <h2 id="exp-h">Clinical experience</h2>
+    <ol class="timeline timeline-wide" reversed>
+      {
+        pharmacyRoles.map((r) => (
+          <li>
+            <p class="tl-when">{r.when}</p>
+            <p class="tl-role">{r.role}</p>
+            <p class="tl-place">{r.place}</p>
+            <ul class="points">
+              {r.points.map((pt) => (
+                <li>{pt}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="block two-col">
+    <div>
+      <h2>Education and training</h2>
+      <ul class="plain">
+        {
+          pharmacyEducation.map((e) => (
+            <li>
+              <p class="tl-role">{e.what}</p>
+              <p class="tl-place">{e.where}</p>
+              <p>{e.when}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <h2>Public health outreach</h2>
+      <p class="prose">{outreach} I now carry that work online as co-founder of <a href="/ventures" data-room-link="ventures">Longevity Wellness</a>, a health education platform.</p>
+    </div>
+    <div>
+      <h2>Areas of expertise</h2>
+      <dl class="defs">
+        {
+          pharmacyExpertise.map((t) => (
+            <>
+              <dt>{t.group}</dt>
+              <dd>{t.items}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Pharmacy and technology</h2>
+    <p class="prose">
+      Clinical work shapes the software I build. <a href="/software/drugbox">DrugBox</a> models drug properties and formulation, <a href="/software/medtrack">MedTrack</a> runs a dispensary with an AI pharmacist, and <a href="/software/pharmasafe-8">PharmaSafe-8</a> tests how safely AI models handle real pharmacist decisions.
+    </p>
+  </section>

@@ -1,0 +1,22 @@
+---
+import Room from '../../layouts/Room.astro';
+import Project from '../../components/sections/Project.astro';
+import { projects, profile, type Project as P } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.filter((p) => p.page).map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: P };
+---
+
+<Room
+  room="software"
+  title={`${p.name}: ${p.kind} | ${profile.short}`}
+  description={p.summary}
+  heading={p.name}
+  lede={p.kind}
+  sharePath={`/software/${p.slug}`}
+  back={{ href: '/software', label: 'All software projects', room: 'software' }}
+>
+  <Project p={p} />
+</Room>

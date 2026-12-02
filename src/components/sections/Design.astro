@@ -1,0 +1,42 @@
+---
+import { collections } from '../../data/site';
+---
+  {
+    collections.map((c) => (
+      <section class="block" aria-labelledby={`c-${c.name}`}>
+        <div class="collection-head">
+          <h2 id={`c-${c.name}`}>{c.name}</h2>
+          <p class="block-note">{c.about}</p>
+          {c.link && (
+            <a class="text-link" href={c.link.url} target="_blank" rel="noopener">
+              {c.link.label}
+            </a>
+          )}
+        </div>
+        <ul class="pieces">
+          {c.pieces.map((p) => (
+            <li class="piece">
+              <div class="piece-frame">
+                <img class="piece-front" src={p.img} alt={`${p.name}, front`} width="720" height="900" loading="lazy" decoding="async" />
+                {p.back && <img class="piece-back" src={p.back} alt={`${p.name}, back`} width="720" height="900" loading="lazy" decoding="async" />}
+              </div>
+              <div class="piece-meta">
+                <h3>{p.name}</h3>
+                {p.back && (
+                  <button class="btn btn-quiet btn-small" type="button" data-flip aria-pressed="false">
+                    Show back
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <section class="block">
+    <h2>Creative direction</h2>
+    <p class="prose">
+      A garment is only half of a release. I also direct how a brand shows up online: the lookbook, the store and the launch. For Misguided Yutes I designed the pieces and built the store that sells them, with a countdown gate for every drop. If you are planning a collection or a brand refresh, tell me what you have in mind.
+    </p>
+  </section>

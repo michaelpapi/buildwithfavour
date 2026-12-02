@@ -1,0 +1,16 @@
+---
+import { hobbies, profile } from '../../data/site';
+---
+  <section class="block">
+    <ul class="hobbies">
+      {
+        hobbies.map((h) => (
+          <li>
+            <h2>{h.name}</h2>
+            <p>{h.line}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="block-note">Up for a game of chess? <a href={`mailto:${profile.email}?subject=Chess`}>Email me</a> and we’ll set one up.</p>
+  </section>

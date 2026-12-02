@@ -1,0 +1,165 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/unbounded/wght.css';
+import '@fontsource-variable/newsreader/standard.css';
+import '@fontsource-variable/newsreader/standard-italic.css';
+import '../styles/global.css';
+import { profile, rooms, type RoomId, SITE_URL } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  room?: RoomId | null;
+  ogImage?: string;
+  /** false for the single-file preview, which swaps sections by #hash */
+  router?: boolean;
+}
+const { title, description, room = null, ogImage, router = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const image = new URL(ogImage ?? `/og/${room ?? 'home'}.jpg`, SITE_URL).href;
+const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
+---
+
+<!doctype html>
+<html lang="en" data-room={room ?? undefined} data-hash-nav={router ? undefined : ""} style={`--accent: ${accent}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#121a3d" />
+    <meta name="color-scheme" content="light" />
+    {router && room === null && <link rel="preload" href="/models/door.glb" as="fetch" crossorigin="anonymous" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <script is:inline>
+      // A full load of the home page starts at the front door, at the top of the page.
+      (function () {
+        var root = document.documentElement;
+        var path = location.pathname.replace(/\/+$/, '');
+        var home = root.hasAttribute('data-hash-nav') ? !location.hash.replace(/^#\/?/, '') : path === '' || path === '/index.html';
+        if (!home) return;
+        try {
+          history.scrollRestoration = 'manual';
+        } catch (e) {}
+        // Astro's router remembers the scroll position and puts it back on reload; forget it
+        try {
+          var st = history.state;
+          if (st && typeof st === 'object') history.replaceState(Object.assign({}, st, { scrollX: 0, scrollY: 0 }), '');
+        } catch (e) {}
+        window.scrollTo(0, 0);
+        root.classList.add('has-gate');
+      })();
+    </script>
+    {router && <ClientRouter />}
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <div id="gate" class="gate" role="dialog" aria-modal="false" aria-labelledby="gate-title">
+      <div class="gate-gl"></div>
+      <div class="gate-copy">
+        <h2 class="gate-title" id="gate-title" data-wave aria-label="Welcome to my studio">
+          {
+            ['Welcome', 'to', 'my', 'studio'].map((w) => (
+              <span class="word" aria-hidden="true">
+                {[...w].map((c) => <span class="ch">{c}</span>)}
+              </span>
+            ))
+          }
+        </h2>
+        <p class="gate-name">I’m {profile.fullName}.</p>
+        <p class="gate-sub">Software, pharmacy, design and writing all live inside.</p>
+      </div>
+      <button class="gate-enter" type="button">
+        <span class="gate-dot" aria-hidden="true"></span>
+        <span class="gate-enter-label" aria-live="polite">Setting up the studio</span>
+      </button>
+      <div class="gate-flashbulb" aria-hidden="true"></div>
+    </div>
+
+    <div id="stage" class="stage" transition:persist="stage">
+      <div class="stage-gl"></div>
+      <div class="stage-pins">
+        {
+          rooms.map((r) => (
+            <a
+              class="pin"
+              href={`/${r.id}`}
+              data-pin={r.id}
+              data-room-link={r.id}
+              style={`--pin: ${r.color}`}
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <span class="pin-dot" />
+              <span class="pin-label">{r.name}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="/" data-home-link aria-label={`${profile.name}, back to the studio`}>
+        <span class="brand-mark" aria-hidden="true">{profile.initials}</span>
+        <span class="brand-name">{profile.short}</span>
+      </a>
+      <nav class="roomnav" aria-label="Rooms">
+        {
+          rooms.map((r) => (
+            <a
+              href={`/${r.id}`}
+              data-room-link={r.id}
+              style={`--c: ${r.color}`}
+              aria-current={room === r.id ? 'page' : undefined}
+            >
+              {r.name}
+            </a>
+          ))
+        }
+      </nav>
+      <a class="close-room" href="/" data-home-link aria-label="Leave this room and go back to the whole studio">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        <span class="close-label">Studio</span>
+      </a>
+    </header>
+
+    <main id="content" class:list={['page', room ? 'page-room' : 'page-home']}>
+      <slot />
+    </main>
+    <slot name="after" />
+
+    <div class="theme-switch" role="group" aria-label="Room lighting">
+      <button type="button" data-theme-set="day" aria-pressed="true" title="Warm lights"><span class="sw sw-day"></span><span class="sr">Warm lights</span></button>
+      <button type="button" data-theme-set="noir" aria-pressed="false" title="Red and black"><span class="sw sw-noir"></span><span class="sr">Red and black lights</span></button>
+      <button type="button" data-theme-set="mono" aria-pressed="false" title="Black and white"><span class="sw sw-mono"></span><span class="sr">Black and white</span></button>
+    </div>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      import '../scripts/studio.ts';
+      import '../scripts/gate.ts';
+      import '../scripts/wave.ts';
+      import '../scripts/ui.ts';
+    </script>
+  </body>
+</html>

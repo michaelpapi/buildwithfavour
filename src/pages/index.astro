@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../components/sections/Home.astro';
+import { profile } from '../data/site';
+---
+
+<Base
+  title={`${profile.name} | Pharmacist, software engineer, designer and writer`}
+  description={`Step into ${profile.short}’s studio: AI and backend software, streetwear design, pharmacy practice and writing, each in its own room.`}
+>
+  <Home />
+</Base>

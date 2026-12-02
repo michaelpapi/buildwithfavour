@@ -1,0 +1,23 @@
+---
+import Base from './Base.astro';
+import RoomSheet from '../components/RoomSheet.astro';
+import { roomById, profile, type RoomId } from '../data/site';
+
+interface Props {
+  room: RoomId;
+  title?: string;
+  description?: string;
+  heading?: string;
+  lede?: string;
+  sharePath?: string;
+  back?: { href: string; label: string; room?: RoomId };
+}
+const r = roomById(Astro.props.room);
+const { title = `${r.title} | ${profile.short}`, description = r.description, ...rest } = Astro.props;
+---
+
+<Base title={title} description={description} room={r.id}>
+  <RoomSheet {...rest} room={r.id} shareTitle={title}>
+    <slot />
+  </RoomSheet>
+</Base>

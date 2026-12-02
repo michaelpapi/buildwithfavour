@@ -1,0 +1,17 @@
+---
+import { statusLabel, type Status } from '../data/site';
+interface Props {
+  status: Status[];
+}
+const { status } = Astro.props;
+---
+
+{
+  status.length > 0 && (
+    <ul class="chips" aria-label="Status">
+      {status.map((s) => (
+        <li class={`chip chip-${s}`}>{statusLabel[s]}</li>
+      ))}
+    </ul>
+  )
+}

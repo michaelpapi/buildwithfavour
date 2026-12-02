@@ -1,0 +1,26 @@
+---
+import { modelCredits } from '../../data/site';
+---
+
+<section class="block" aria-labelledby="credits-h">
+  <h2 id="credits-h">3D models</h2>
+  <p>The studio is built with these models. Thanks to the people who made them.</p>
+  <table class="credits-table">
+    <thead>
+      <tr><th scope="col">Model</th><th scope="col">Room</th><th scope="col">By</th><th scope="col">Licence</th></tr>
+    </thead>
+    <tbody>
+      {
+        modelCredits.map((c) => (
+          <tr>
+            <td>{c.source ? <a href={c.source} target="_blank" rel="noopener">{c.name}</a> : c.name}</td>
+            <td>{c.where}</td>
+            <td>{c.authorUrl ? <a href={c.authorUrl} target="_blank" rel="noopener">{c.author}</a> : c.author}</td>
+            <td>{c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noopener">{c.licence}</a> : c.licence}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>Three.js, Astro and the Bricolage Grotesque and Newsreader typefaces make the rest of it work.</p>
+</section>

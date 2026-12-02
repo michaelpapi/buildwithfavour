@@ -1,0 +1,25 @@
+---
+import { profile } from '../data/site';
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const r = profile.roles.map((x, i) => (i ? x.toLowerCase() : x));
+const roles = `${r.slice(0, -1).join(', ')} and ${r[r.length - 1]}`;
+---
+
+<section class:list={['intro', { 'intro-compact': compact }]} aria-label={`About ${profile.short}`}>
+  <img class="intro-photo" src={profile.photo} alt={profile.photoAlt} width="720" height="900" loading="eager" decoding="async" />
+  <div class="intro-text">
+    <p class="intro-hello">Hi, I’m</p>
+    <h2 class="intro-name">{profile.name}</h2>
+    <p class="intro-roles">{roles}, based in {profile.location}.</p>
+    {!compact && profile.bio.map((t) => <p class="intro-bio">{t}</p>)}
+    <ul class="intro-links">
+      <li><a href={profile.links.github} rel="me noopener" target="_blank">GitHub</a></li>
+      <li><a href={profile.links.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
+      <li><a href={`mailto:${profile.email}`}>Email me</a></li>
+      <li><a href={`tel:${profile.phoneHref}`}>Call {profile.phone}</a></li>
+    </ul>
+  </div>
+</section>
