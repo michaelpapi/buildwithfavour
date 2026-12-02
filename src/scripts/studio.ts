@@ -1207,8 +1207,25 @@ function boot(): Studio | null {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('astro:after-swap', onScroll);
+  // A phone can quietly throw away the canvas while the tab sits idle. Three
+  // rebuilds its GPU state after a restore; make sure a frame is drawn at once.
+  const redraw = () => {
+    resize();
+    renderer.render(scene, camera);
+  };
+  renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    redraw();
+    start(s);
+  });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) start(s);
+    if (document.hidden) return;
+    redraw();
+    start(s);
+  });
+  window.addEventListener('pageshow', () => {
+    redraw();
+    start(s);
   });
 
   /* --- animation loop --- */
@@ -1306,7 +1323,16 @@ function boot(): Studio | null {
     document.dispatchEvent(new Event('studio-ready'));
   };
   const slow = new Promise<void>((res) => setTimeout(res, 15000));
-  Promise.race([loadModels(s, lowPower).catch(() => {}), slow]).then(reveal);
+  // On a first visit the door comes first: let it download and draw before the
+  // studio's own models compete with it for the phone's bandwidth and CPU.
+  const doorFirst = document.documentElement.classList.contains('has-gate') && !window.__doorShown;
+  const doorWait = doorFirst
+    ? new Promise<void>((res) => {
+        document.addEventListener('door-shown', () => res(), { once: true });
+        setTimeout(res, 6000);
+      })
+    : Promise.resolve();
+  doorWait.then(() => Promise.race([loadModels(s, lowPower).catch(() => {}), slow]).then(reveal));
   return s;
 }
 
@@ -1353,6 +1379,7 @@ declare global {
   interface Window {
     __studio?: Studio | null;
     __studioReady?: boolean;
+    __doorShown?: boolean;
   }
 }
 

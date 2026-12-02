@@ -30,6 +30,7 @@ const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#121a3d" />
+    <style is:inline>html{background:#121a3d}</style>
     <meta name="color-scheme" content="light" />
     {router && room === null && <link rel="preload" href="/models/door.glb" as="fetch" crossorigin="anonymous" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -66,7 +67,8 @@ const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
         root.classList.add('has-gate');
       })();
     </script>
-    {router && <ClientRouter />}
+    {router && <script is:inline set:html={"try { document.startViewTransition = undefined; } catch (e) {}"} />}
+    {router && <ClientRouter fallback="swap" />}
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>

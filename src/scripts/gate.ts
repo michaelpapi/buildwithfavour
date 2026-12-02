@@ -87,6 +87,15 @@ function run() {
   const glowMat = new THREE.MeshBasicMaterial({ color: '#ffe6bd', toneMapped: false });
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 4.5), glowMat);
   glow.visible = false; // only once the door is there to cover it
+  /** Tell the studio the door is on screen, so it can start its own downloads. */
+  const doorShown = () => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        (window as unknown as { __doorShown?: boolean }).__doorShown = true;
+        document.dispatchEvent(new Event('door-shown'));
+      }),
+    );
+  };
   glow.position.set(-0.07, 0.3, -0.45);
   scene.add(glow);
   const inside = new THREE.PointLight('#ffcf8a', 0, 9, 1.4);
@@ -127,12 +136,14 @@ function run() {
       glow.visible = true;
       gate!.classList.add('gate-loaded');
       fit();
+      doorShown();
     },
     undefined,
     () => {
       // no door model: the button on its own still works
       holder.classList.add('no-door');
       gate!.classList.add('gate-loaded');
+      doorShown();
     },
   );
 
