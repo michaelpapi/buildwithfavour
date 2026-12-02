@@ -24,6 +24,7 @@ export const profile = {
   links: {
     github: 'https://github.com/michaelpapi',
     linkedin: 'https://www.linkedin.com/in/favour-chijioke-uko-23ab94191',
+    twitter: 'https://x.com/michaelx_tdp',
     blog: 'https://complexmike.wordpress.com/',
   },
 };
