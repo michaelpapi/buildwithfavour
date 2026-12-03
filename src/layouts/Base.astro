@@ -1,12 +1,12 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { readdirSync } from 'node:fs';
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/unbounded/wght.css';
 import '@fontsource-variable/newsreader/standard.css';
 import '@fontsource-variable/newsreader/standard-italic.css';
 import '../styles/global.css';
 import { profile, rooms, type RoomId, SITE_URL } from '../data/site';
+import { modelFiles } from '../data/model-files';
 
 interface Props {
   title: string;
@@ -20,7 +20,7 @@ const { title, description, room = null, ogImage, router = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const image = new URL(ogImage ?? `/og/${room ?? 'home'}.jpg`, SITE_URL).href;
 // the studio's 3D models start downloading with the page, not after its scripts have run
-const preloadModels = room === null && router ? readdirSync('public/models').filter((f) => f.endsWith('.glb')) : [];
+const preloadModels = room === null && router ? modelFiles : [];
 const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
 ---
 
@@ -42,7 +42,7 @@ const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
           <link rel="preload" href="/img/gate/door-left.webp" as="image" type="image/webp" fetchpriority="high" />
           <link rel="preload" href="/img/gate/door-right.webp" as="image" type="image/webp" fetchpriority="high" />
           <link rel="preload" href="/img/gate/plaster.webp" as="image" type="image/webp" />
-          {preloadModels.map((f) => <link rel="preload" href={`/models/${f}`} as="fetch" crossorigin="anonymous" />)}
+          {preloadModels.map((f) => <link rel="preload" href={`/models/${f}.glb`} as="fetch" crossorigin="anonymous" />)}
         </>
       )
     }
