@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import { readdirSync } from 'node:fs';
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/unbounded/wght.css';
 import '@fontsource-variable/newsreader/standard.css';
@@ -18,6 +19,8 @@ interface Props {
 const { title, description, room = null, ogImage, router = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const image = new URL(ogImage ?? `/og/${room ?? 'home'}.jpg`, SITE_URL).href;
+// the studio's 3D models start downloading with the page, not after its scripts have run
+const preloadModels = room === null && router ? readdirSync('public/models').filter((f) => f.endsWith('.glb')) : [];
 const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
 ---
 
@@ -32,7 +35,17 @@ const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
     <meta name="theme-color" content="#121a3d" />
     <style is:inline>html{background:#121a3d}</style>
     <meta name="color-scheme" content="light" />
-    {router && room === null && <link rel="preload" href="/models/door.glb" as="fetch" crossorigin="anonymous" />}
+    {
+      room === null && (
+        <>
+          <link rel="preload" href="/img/gate/door-frame.webp" as="image" type="image/webp" fetchpriority="high" />
+          <link rel="preload" href="/img/gate/door-left.webp" as="image" type="image/webp" fetchpriority="high" />
+          <link rel="preload" href="/img/gate/door-right.webp" as="image" type="image/webp" fetchpriority="high" />
+          <link rel="preload" href="/img/gate/plaster.webp" as="image" type="image/webp" />
+          {preloadModels.map((f) => <link rel="preload" href={`/models/${f}`} as="fetch" crossorigin="anonymous" />)}
+        </>
+      )
+    }
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -74,7 +87,19 @@ const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
     <a class="skip" href="#content">Skip to content</a>
 
     <div id="gate" class="gate" role="dialog" aria-modal="false" aria-labelledby="gate-title">
-      <div class="gate-gl"></div>
+      <div class="gate-scene" aria-hidden="true">
+        <div class="gate-wall"></div>
+        <div class="gate-floor"></div>
+        <div class="gate-door">
+          <div class="gate-lamp gate-lamp-l"><i class="lamp-up"></i><i class="lamp-body"></i><i class="lamp-down"></i></div>
+          <div class="gate-lamp gate-lamp-r"><i class="lamp-up"></i><i class="lamp-body"></i><i class="lamp-down"></i></div>
+          <div class="gate-inside"></div>
+          <img class="door-frame" src="/img/gate/door-frame.webp" width="666" height="1031" alt="" decoding="sync" fetchpriority="high" />
+          <div class="leaf leaf-l"><img src="/img/gate/door-left.webp" width="256" height="940" alt="" decoding="sync" fetchpriority="high" /></div>
+          <div class="leaf leaf-r"><img src="/img/gate/door-right.webp" width="256" height="940" alt="" decoding="sync" fetchpriority="high" /></div>
+        </div>
+        <div class="gate-spill"></div>
+      </div>
       <div class="gate-copy">
         <h2 class="gate-title" id="gate-title" data-wave aria-label="Welcome to my studio">
           {
@@ -91,9 +116,30 @@ const accent = room ? rooms.find((r) => r.id === room)!.color : '#f2a541';
       <button class="gate-enter" type="button">
         <span class="gate-dot" aria-hidden="true"></span>
         <span class="gate-enter-label" aria-live="polite">Setting up the studio</span>
+        <span class="gate-pct" aria-hidden="true">0%</span>
       </button>
       <div class="gate-flashbulb" aria-hidden="true"></div>
     </div>
+    <script is:inline>
+      // A knock before the page's scripts have arrived is remembered, and answered
+      // as soon as the studio is ready.
+      (function () {
+        var g = document.getElementById('gate');
+        var r = document.documentElement;
+        if (!g) return;
+        g.addEventListener('click', function hit(e) {
+          if (!r.classList.contains('has-gate') || !e.target.closest('.gate-door, .gate-enter')) return;
+          window.__gateClicked = performance.now();
+          g.removeEventListener('click', hit);
+        });
+        // if the scripts never arrive, don't leave anyone at a half-open door
+        setTimeout(function () {
+          if (window.__gateRun) return;
+          r.classList.remove('has-gate', 'gate-open');
+          g.remove();
+        }, 25000);
+      })();
+    </script>
 
     <div id="stage" class="stage" transition:persist="stage">
       <div class="stage-gl"></div>

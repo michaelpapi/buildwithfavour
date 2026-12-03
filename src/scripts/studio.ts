@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { navigate } from 'astro:transitions/client';
+import shelfPoints from '../data/shelf-points.json';
 
 type RoomId = 'software' | 'design' | 'pharmacy' | 'writing' | 'ventures' | 'hobbies';
 type V3 = [number, number, number];
@@ -176,6 +177,8 @@ interface Studio {
   shell: { wallMat: THREE.MeshStandardMaterial; floorMat: THREE.MeshStandardMaterial; trimMat: THREE.MeshStandardMaterial };
   visible: boolean;
   running: boolean;
+  /** true while the front door covers the page: load and warm up, but draw nothing */
+  hold: boolean;
   tick: (now: number) => void;
   screens: THREE.MeshBasicMaterial[];
   screenTextures: THREE.Texture[];
@@ -737,8 +740,17 @@ function fitScreen(s: Studio, monitor: THREE.Object3D) {
   monitor.add(screen);
 }
 
-/** Medicines on every shelf of the model shelf, found by dropping rays onto it. */
+/**
+ * Medicines on every shelf of the model shelf. Where they stand was found once, by
+ * dropping rays onto the model, and saved in src/data/shelf-points.json, because
+ * doing it on every visit held the page up for a moment. If you ever swap the shelf
+ * model, empty that file to `[]` and the page works the positions out again.
+ */
 function stockShelf(shelf: THREE.Object3D) {
+  if (shelfPoints.length) {
+    fillShelves(shelfPoints.map(([x, y, z]) => new THREE.Vector3(x, y, z)), shelf);
+    return;
+  }
   const b = visibleBox(shelf);
   const ray = new THREE.Raycaster();
   const pts: THREE.Vector3[] = [];
@@ -785,6 +797,13 @@ function layoutDependents(s: Studio) {
   else if (capsule) capsule.position.y = shelfTop + 0.1;
 }
 
+/** Tell the front door how far along the studio is (0 to 1). */
+function tell(f: number) {
+  const w = window as unknown as { __studioProgress?: number };
+  w.__studioProgress = Math.max(w.__studioProgress ?? 0, f);
+  document.dispatchEvent(new CustomEvent('studio-progress', { detail: f }));
+}
+
 async function loadModels(s: Studio, lowPower: boolean) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -793,7 +812,19 @@ async function loadModels(s: Studio, lowPower: boolean) {
   try {
     urls = JSON.parse(document.getElementById('model-urls')?.textContent || '{}');
   } catch {}
-  const results = await Promise.allSettled(MODELS.map((m) => loader.loadAsync(urls[m.file] ?? `/models/${m.file}.glb`)));
+  let done = 0;
+  const tick = () => tell(0.04 + 0.8 * (++done / MODELS.length));
+  const results = await Promise.allSettled(
+    MODELS.map((m) =>
+      loader.loadAsync(urls[m.file] ?? `/models/${m.file}.glb`).then(
+        (r) => (tick(), r),
+        (e) => {
+          tick();
+          throw e;
+        },
+      ),
+    ),
+  );
   // parents first, so `on` can read the height of what's underneath
   const order = [...MODELS.keys()].sort((a, b) => (MODELS[a].on ? 1 : 0) - (MODELS[b].on ? 1 : 0));
   for (const i of order) {
@@ -823,6 +854,7 @@ async function loadModels(s: Studio, lowPower: boolean) {
     s.scene.add(lamp);
   }
   layoutDependents(s);
+  tell(0.92);
 }
 
 /** Tap an object in the room you're in and it reacts. */
@@ -1042,6 +1074,7 @@ function boot(): Studio | null {
     shell,
     visible: true,
     running: false,
+    hold: document.documentElement.classList.contains('has-gate'),
     tick: () => {},
     screens: [],
     screenTextures,
@@ -1318,6 +1351,7 @@ function boot(): Studio | null {
   // Show the room only once your own models are in. The simple shapes are a
   // last resort for a slow or failed download, never the first thing seen.
   const reveal = () => {
+    tell(1);
     window.__studioReady = true;
     document.documentElement.classList.add('studio-ready');
     document.dispatchEvent(new Event('studio-ready'));
@@ -1332,12 +1366,30 @@ function boot(): Studio | null {
         setTimeout(res, 6000);
       })
     : Promise.resolve();
-  doorWait.then(() => Promise.race([loadModels(s, lowPower).catch(() => {}), slow]).then(reveal));
+  // Compile every shader and upload every texture now, while the door is still
+  // shut, so the first frames after the door opens are as light as the rest.
+  const warm = async () => {
+    try {
+      await renderer.compileAsync(scene, camera);
+      tell(0.97);
+      renderer.render(scene, camera);
+    } catch {}
+  };
+  // The door hides the page, so nothing is drawn until the visitor opens it.
+  const release = () => {
+    s.hold = false;
+    start(s);
+  };
+  if (s.hold) {
+    document.addEventListener('gate-opening', release, { once: true });
+    setTimeout(release, 45000);
+  }
+  doorWait.then(() => Promise.race([loadModels(s, lowPower).then(warm).catch(() => {}), slow]).then(reveal));
   return s;
 }
 
 function start(s: Studio) {
-  if (s.running || !s.visible || document.hidden) return;
+  if (s.hold || s.running || !s.visible || document.hidden) return;
   s.running = true;
   requestAnimationFrame(s.tick);
 }
